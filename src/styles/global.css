@@ -1,5 +1,35 @@
 /* ─── Tokens ──────────────────────────────────────────────────────────────── */
 :root {
+  --paper: #161410;
+  --surface: #1e1b17;
+  --sunken: #282420;
+  --ink: #eee7da;
+  --ink-2: #c3bbad;
+  --muted: #8e8679;
+  --rule: #2f2a24;
+  --rule-2: #443d34;
+  --accent: #e8743f;
+  --accent-ink: #1b0e07;
+  --accent-soft: #3a2317;
+  --ok: #82c39f;
+  --ok-soft: #1c2d23;
+  --warn: #dcae52;
+  --warn-soft: #322817;
+  --bad: #ee8470;
+  --bad-soft: #3a201b;
+  --teal: #6fc2c4;
+  --teal-soft: #172f31;
+  --blue: #93b2e8;
+  --blue-soft: #1b2537;
+  --plum: #dc9ccb;
+  --plum-soft: #33202e;
+
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --r: 10px;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
   --paper: #f4efe6;
   --surface: #fbf8f2;
   --sunken: #ebe4d7;
@@ -23,39 +53,7 @@
   --blue-soft: #dce4f1;
   --plum: #7b3a6c;
   --plum-soft: #eedbe6;
-
-  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --r: 10px;
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #161410;
-    --surface: #1e1b17;
-    --sunken: #282420;
-    --ink: #eee7da;
-    --ink-2: #c3bbad;
-    --muted: #8e8679;
-    --rule: #2f2a24;
-    --rule-2: #443d34;
-    --accent: #e8743f;
-    --accent-ink: #1b0e07;
-    --accent-soft: #3a2317;
-    --ok: #82c39f;
-    --ok-soft: #1c2d23;
-    --warn: #dcae52;
-    --warn-soft: #322817;
-    --bad: #ee8470;
-    --bad-soft: #3a201b;
-    --teal: #6fc2c4;
-    --teal-soft: #172f31;
-    --blue: #93b2e8;
-    --blue-soft: #1b2537;
-    --plum: #dc9ccb;
-    --plum-soft: #33202e;
-    color-scheme: dark;
-  }
 }
 
 /* Mỗi phần tử có thể mang một "tone": --tone (đậm) và --tone-soft (nền nhạt). */
@@ -103,6 +101,7 @@ a { color: inherit; }
 .side-foot b { color: var(--ink); font-weight: 600; }
 
 .tabbar { display: none; }
+.theme-toggle { position: absolute; top: 12px; right: 12px; z-index: 10; }
 
 /* ─── Page & section headings ─────────────────────────────────────────────── */
 .page-head { margin-bottom: 40px; }
@@ -179,7 +178,8 @@ input[type="radio"], .check-sm { accent-color: var(--accent); width: 16px; heigh
 /* Ô tick tròn cho các khối học */
 .check { appearance: none; flex-shrink: 0; width: 24px; height: 24px; margin: 0; border: 1.5px solid var(--rule-2); border-radius: 50%; background: var(--surface) center / 14px no-repeat; cursor: pointer; transition: background-color .15s, border-color .15s; }
 .check:hover { border-color: var(--ink-2); }
-.check:checked { border-color: var(--ok); background-color: var(--ok); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+.check:checked { border-color: var(--ok); background-color: var(--ok); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161410' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+:root[data-theme="light"] .check:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
 .check:disabled { opacity: .4; cursor: not-allowed; }
 
 .tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--sunken); color: var(--ink-2); font-size: 12px; font-weight: 500; white-space: nowrap; vertical-align: middle; }
@@ -249,7 +249,7 @@ input[type="radio"], .check-sm { accent-color: var(--accent); width: 16px; heigh
 @media (max-width: 860px) {
   .shell { display: block; }
   .side { display: none; }
-  .main { padding: 32px 18px 110px; }
+  .main { padding: 52px 18px 110px; }
   .title { font-size: 34px; }
   .section { margin-top: 40px; }
   .section-title { font-size: 20px; }

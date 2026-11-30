@@ -3,6 +3,7 @@ import { todayStr, dayNumber, weekOf, dateOfDay, isDue, levelFor, PHASE_TESTS } 
 import { useAppData } from "./hooks/useAppData";
 import Sidebar from "./components/layout/Sidebar";
 import TabBar from "./components/layout/TabBar";
+import ThemeToggle from "./components/ui/ThemeToggle";
 import TodayPage from "./pages/today/TodayPage";
 import ContentsPage from "./pages/contents/ContentsPage";
 import PlanPage from "./pages/plan/PlanPage";
@@ -44,6 +45,7 @@ export default function App() {
 
   return (
     <div className="shell">
+      <ThemeToggle />
       <Sidebar page={route.page} go={go} badges={{ phrases: due.length }} week={week} data={data} />
       <main className="main" key={route.page + (route.date || '')}>
         {route.page === 'home' && <TodayPage {...ctx} date={route.date || today} />}
