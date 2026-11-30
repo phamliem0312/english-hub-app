@@ -1,6 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handleAI } from './ai-proxy.js';
+import { handleAI, requestParams } from './ai-proxy.js';
+
+test('tham số theo model: effort thấp cho model mới, fallback chỉ cho model hỗ trợ', () => {
+  const m = [{ role: 'user', content: 'hi' }];
+  const opus = requestParams('claude-opus-5-5', m);
+  assert.deepEqual(opus.output_config, { effort: 'low' });
+  assert.equal(opus.fallbacks, 'default');
+  assert.deepEqual(opus.betas, ['server-side-fallback-2026-07-01']);
+  const haiku = requestParams('claude-haiku-5-5', m);
+  assert.deepEqual(haiku.output_config, { effort: 'low' });
+  assert.equal(haiku.fallbacks, undefined);
+  const old = requestParams('claude-haiku-4-5', m);
+  assert.equal(old.output_config, undefined);
+  assert.equal(old.betas, undefined);
+});
 
 // Các case dưới đều bị chặn trước khi gọi API, nên không tốn tiền và không cần key.
 async function call(method, body) {

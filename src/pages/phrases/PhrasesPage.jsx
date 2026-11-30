@@ -7,7 +7,7 @@ import PhraseForm from "./PhraseForm";
 import PhraseList from "./PhraseList";
 import "./phrases.css";
 
-export default function PhrasesPage({ data, due, autoReview }) {
+export default function PhrasesPage({ data, due, week, autoReview }) {
   // Chốt danh sách lúc bắt đầu ôn, để cụm vừa chấm không biến mất giữa chừng.
   const [session, setSession] = useState(() => (autoReview && due.length ? due : null));
 
@@ -26,7 +26,7 @@ export default function PhrasesPage({ data, due, autoReview }) {
         </div>
       )}
       <Section icon="plus" tone="ok" title="Thêm cụm từ">
-        <PhraseForm addPhrases={data.addPhrases} />
+        <PhraseForm addPhrases={data.addPhrases} week={week} />
       </Section>
       <Section icon="phrases" tone="plum" title="Kho cụm từ" meta={data.phrases.length > 0 && `${data.phrases.filter((p) => p.mastered).length} thành thạo`}>
         {data.phrases.length > 0

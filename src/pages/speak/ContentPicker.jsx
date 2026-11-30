@@ -9,11 +9,12 @@ function Option({ on, title, sub, onClick }) {
   );
 }
 
-// Chọn đề tuần / bài mẫu / đoạn tự dán.
+// Chọn đề tuần / bài phát âm của tuần / bài mẫu / đoạn tự dán.
 export default function ContentPicker({ sel, week, W, custom, setCustom, choose }) {
   return (<>
     <div className="picker" role="radiogroup" aria-label="Nội dung luyện nói">
       <Option on={sel === 'week'} title={`Đề tuần ${week}: ${W.topic}`} sub={`Nói tự do · ${W.output}`} onClick={() => choose('week')} />
+      <Option on={sel === 'pron'} title={`Phát âm tuần ${week}: ${W.pron.focus}`} sub="Đọc theo mẫu, máy chấm từ đọc đúng" onClick={() => choose('pron', W.pron.text)} />
       {SAMPLES.map((s) => <Option key={s.id} on={sel === s.id} title={s.title} onClick={() => choose(s.id, s.text)} />)}
       <Option on={sel === 'custom'} title="Dán đoạn của bạn" sub="Transcript VOA, BBC… để shadowing" onClick={() => choose('custom', custom)} />
     </div>

@@ -28,3 +28,8 @@
 .fix svg { vertical-align: -2px; color: var(--muted); }
 
 .prompt-box { margin: 12px 0; white-space: pre-wrap; font: 13.5px/1.6 var(--sans); color: var(--ink-2); }
+
+.chat { display: grid; gap: 10px; }
+.bubble { display: flex; align-items: flex-start; gap: 6px; max-width: 88%; padding: 10px 14px; border-radius: 14px; line-height: 1.5; }
+.bubble.ai { justify-self: start; background: var(--sunken); padding-left: 6px; }
+.bubble.me { justify-self: end; background: var(--accent-soft); }

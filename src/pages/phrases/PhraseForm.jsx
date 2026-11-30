@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { SAMPLES } from "../../lib/learning";
+import { SAMPLES, WEEKS } from "../../lib/learning";
 import Icon from "../../components/ui/Icon";
 
-export default function PhraseForm({ addPhrases }) {
+export default function PhraseForm({ addPhrases, week }) {
+  const W = WEEKS[week - 1];
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
   const [msg, setMsg] = useState('');
@@ -16,6 +17,10 @@ export default function PhraseForm({ addPhrases }) {
     const n = addPhrases(SAMPLES.slice(1).flatMap((s) => s.text.split('\n').map((t) => ({ text: t }))));
     setMsg(n ? `Đã thêm ${n} mẫu câu.` : 'Các mẫu câu IT đã có trong kho.');
   }
+  function addWeek() {
+    const n = addPhrases(W.chunks.map((text) => ({ text })));
+    setMsg(n ? `Đã thêm ${n} cụm của tuần ${week}.` : `Các cụm của tuần ${week} đã có trong kho.`);
+  }
 
   return (
     <div className="card">
@@ -27,6 +32,7 @@ export default function PhraseForm({ addPhrases }) {
       </div>
       <div className="row mt">
         <button className="btn btn-primary" disabled={!text.trim()} onClick={add}><Icon name="plus" size={16} /> Thêm</button>
+        <button className="btn btn-ghost" onClick={addWeek} title={W.chunks.join(' · ')}>Thêm {W.chunks.length} cụm gợi ý tuần {week}</button>
         <button className="btn btn-ghost" onClick={addSamples}>Thêm 12 mẫu câu tình huống IT</button>
         {msg && <span className="small muted">{msg}</span>}
       </div>

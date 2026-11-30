@@ -1,4 +1,4 @@
-import { dayNumber, weekOf, phaseOf, WEEKS, tasksFor, isSunday, PHASES, PASS, LISTEN_STEPS, PART_NAMES, SAMPLES, TOTAL_DAYS } from "../../lib/learning";
+import { dayNumber, weekOf, phaseOf, WEEKS, tasksFor, isSunday, PHASES, PASS, LISTEN_STEPS, PART_NAMES, SAMPLES, TOTAL_DAYS, streak, daysBehind } from "../../lib/learning";
 import { longDate, dmy, phaseTone } from "../../lib/format";
 import Section from "../../components/ui/Section";
 import Ring from "../../components/ui/Ring";
@@ -31,6 +31,8 @@ export default function TodayPage({ data, today, day, week, due, go, openDay, st
   const duePhase = PHASES.find((p) => week >= p.weeks[1] && !(data.phaseRes[p.n] || []).some((r) => r.total >= PASS));
   const best = duePhase && data.bestPhase(duePhase.n);
   const startQuiz = () => go('test', { test: { type: 'day', date, day: vDay } });
+  const behind = daysBehind(data.checks, data.start, today);
+  const catchUp = () => { if (window.confirm(`Lùi ngày bắt đầu ${behind} ngày? Hôm nay sẽ là ngày ${day - behind}, các ngày đã học được giữ nguyên.`)) data.shiftStart(behind); };
 
   return (<>
     <div className="kicker">{longDate(date)}{viewing && (isFuture ? ' · đang xem trước, chưa đánh dấu được' : ` · đang xem ngày ${dmy(date)}`)}</div>
@@ -58,10 +60,21 @@ export default function TodayPage({ data, today, day, week, due, go, openDay, st
       <Tile icon="check" tone="ok" value={data.daysDone} label="ngày hoàn thành" onClick={() => go('toc')} />
       <Tile icon="phrases" tone="plum" value={data.phrases.length} label="cụm từ đã lưu" onClick={() => go('phrases')} />
       <Tile icon="repeat" tone="blue" value={due.length} label="cụm cần ôn" onClick={() => go('phrases', { review: true })} />
+      <Tile icon="flag" tone="accent" value={streak(data.checks, today)} label="ngày liên tiếp" onClick={() => go('toc')} />
     </div>
 
-    {!viewing && (duePhase || isSunday(today) || due.length > 0) && (
+    {!viewing && (duePhase || isSunday(today) || due.length > 0 || behind >= 3) && (
       <div className="section">
+        {behind >= 3 && (
+          <div className="callout tone-ochre">
+            <span className="icon-badge lg"><Icon name="clock" size={19} /></span>
+            <div className="grow">
+              <div className="h3">Bạn đang chậm {behind} ngày so với lịch</div>
+              <p className="dim">Học tiếp theo lịch sẽ nhảy sang bài khó hơn khi chưa xong bài trước. Có thể lùi lịch để học nối tiếp ngày đã xong gần nhất, hoặc mở Mục lục để học bù từng ngày.</p>
+              <div className="row"><button className="btn btn-primary" onClick={catchUp}>Lùi lịch {behind} ngày</button><button className="btn" onClick={() => go('toc')}>Mở Mục lục</button></div>
+            </div>
+          </div>
+        )}
         {duePhase && (
           <div className="callout tone-accent">
             <span className="icon-badge lg"><Icon name="flag" size={19} /></span>
@@ -115,14 +128,14 @@ export default function TodayPage({ data, today, day, week, due, go, openDay, st
           <div>
             <div className={`score-big num ${q.total >= PASS ? 'ok' : 'warn'}`}>{q.total ?? '—'}%</div>
             <p className="small muted" style={{ marginTop: 6 }}>
-              {q.total >= PASS ? 'Đạt · ' : ''}{PART_NAMES.dict} {q.dict ?? '—'}% · {PART_NAMES.reflex} {q.reflex == null ? 'bỏ qua' : `${q.reflex}%`}
+              {q.total >= PASS ? 'Đạt · ' : ''}{PART_NAMES.dict} {q.dict ?? '—'}% · {PART_NAMES.reflex} {q.reflex == null ? 'không chấm được' : `${q.reflex}%`}
             </p>
           </div>
           <button className="btn" onClick={startQuiz}>Làm lại</button>
         </div>
       ) : (
         <div className="card quiz-card tone-teal">
-          <p className="dim">3 câu nghe – chép và 2 câu hỏi phản xạ theo chủ đề tuần {vWeek}. Làm sau khi xong 5 khối học.</p>
+          <p className="dim">3 câu nghe – chép (có 1 câu ôn tuần trước) và 2 câu hỏi phản xạ theo chủ đề tuần {vWeek}. Làm sau khi xong 5 khối học.</p>
           <div className="row mt"><button className="btn btn-primary" disabled={isFuture} onClick={startQuiz}>Bắt đầu kiểm tra <Icon name="arrow" size={16} /></button></div>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { scoreReading, quizFor, totalScore } from "../../lib/learning";
+import { scoreReading, quizFor, totalScore, aboutMe } from "../../lib/learning";
 import { speak, askAI, useStt } from "../../lib/browser";
 import { tone } from "../../lib/format";
 import PageHeader from "../../components/ui/PageHeader";
@@ -12,7 +12,7 @@ import "./tests.css";
 const clamp = (x, max) => Math.max(0, Math.min(max, Number(x) || 0));
 const TITLES = ['Nghe – chép', 'Phản xạ', 'Kết quả'];
 
-export default function DailyQuiz({ day, level, onSave, onClose }) {
+export default function DailyQuiz({ day, level, profile, onSave, onClose }) {
   const { lines, qs } = quizFor(day);
   const stt = useStt();
   const [step, setStep] = useState(0);          // 0 nghe – chép · 1 phản xạ · 2 kết quả
@@ -27,6 +27,7 @@ export default function DailyQuiz({ day, level, onSave, onClose }) {
 
   const dictPct = dict ? Math.round(dict.reduce((s, r) => s + r.pct, 0) / dict.length) : null;
 
+  // reflex: điểm phản xạ; 0 khi người học bỏ qua; null khi AI không chấm được (không tính vào tổng).
   function finish(reflex) {
     const p = { dict: dictPct, reflex };
     setParts(p); setStep(2); onSave({ ...p, total: totalScore(p) });
@@ -34,7 +35,7 @@ export default function DailyQuiz({ day, level, onSave, onClose }) {
   async function gradeReflex() {
     setBusy(true);
     try {
-      const r = await askAI(`A Vietnamese IT learner (target level ${level}) answered spoken questions. Answers come from speech recognition (no punctuation; ignore recognition errors).
+      const r = await askAI(`${aboutMe(profile)} (target level ${level}) answered spoken questions. Answers come from speech recognition (no punctuation; ignore recognition errors).
 ${qs.map((q, i) => `Q${i + 1}: ${q}\nA${i + 1}: ${answers[i] || '(no answer)'}`).join('\n')}
 
 For each answer give a score 0-10 for answering the question relevantly in understandable English at that level (0 if no answer). Return ONLY valid JSON:
@@ -42,7 +43,7 @@ For each answer give a score 0-10 for answering the question relevantly in under
       const items = qs.map((_, i) => ({ score: clamp(r.items?.[i]?.score, 10), better: r.items?.[i]?.better || '', note: r.items?.[i]?.note || '' }));
       setReflexFb(items);
       finish(Math.round(items.reduce((s, x) => s + x.score, 0) / items.length * 10));
-    } catch { alert('AI không chấm được lúc này (kiểm tra API key/kết nối). Phần phản xạ sẽ được bỏ qua.'); finish(null); }
+    } catch { alert('AI không chấm được lúc này (kiểm tra API key/kết nối). Phần phản xạ không được tính điểm.'); finish(null); }
     setBusy(false);
   }
 
@@ -86,7 +87,7 @@ For each answer give a score 0-10 for answering the question relevantly in under
         {answers[qi] && !stt.listening && <p className="small muted" style={{ marginTop: 8 }}>Đã ghi câu trả lời. Có thể trả lời lại nếu muốn.</p>}
       </div>
       <div className="actions">
-        <button className="btn btn-lg" disabled={busy} onClick={() => { stt.reset(); finish(null); }}>Bỏ qua phần này</button>
+        <button className="btn btn-lg" disabled={busy} onClick={() => { stt.reset(); finish(0); }}>Bỏ qua (0 điểm)</button>
         {qi < qs.length - 1
           ? <button className="btn btn-primary btn-lg" disabled={stt.listening} onClick={() => { stt.reset(); setQi(qi + 1); }}>Câu tiếp <Icon name="arrow" size={16} /></button>
           : <button className="btn btn-primary btn-lg" disabled={stt.listening || busy || !answers.some(Boolean)} onClick={gradeReflex}>{busy ? 'AI đang chấm…' : 'AI chấm & xem kết quả'}</button>}

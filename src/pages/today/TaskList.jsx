@@ -18,7 +18,7 @@ export default function TaskList({ tasks, checks, disabled, onToggle, go }) {
             <div className="h3">{t.title}</div>
             <p className="task-desc">{t.desc}</p>
             {t.url && <a className="link" href={t.url} target="_blank" rel="noopener noreferrer">Mở tài liệu <Icon name="external" size={14} /></a>}
-            {t.page && <button className="link" onClick={() => go(t.page)}>Mở {PAGE_NAME[t.page]} <Icon name="arrow" size={14} /></button>}
+            {t.page && <button className="link" onClick={() => go(t.page, t.params)}>Mở {PAGE_NAME[t.page]} <Icon name="arrow" size={14} /></button>}
           </div>
         </div>
       ))}

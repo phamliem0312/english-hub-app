@@ -1,6 +1,6 @@
 // Toàn bộ dữ liệu học được lưu lại (tiến độ, cụm từ, đánh giá, điểm kiểm tra) và các thao tác trên nó.
 import { useState, useEffect } from "react";
-import { todayStr, nextRev, grade, dateOfDay, dayDone } from "../lib/learning";
+import { todayStr, nextRev, grade, dateOfDay, dayDone, shiftKeys, validBackup } from "../lib/learning";
 import { load, save, clearRecs } from "../lib/storage";
 
 export function useAppData() {
@@ -11,6 +11,7 @@ export function useAppData() {
   const [log, setLog] = useState({});             // { [week]: { r: {criterionId: 1..5}, note } }
   const [quiz, setQuiz] = useState({});           // { date: { dict, reflex, total } }
   const [phaseRes, setPhaseRes] = useState({});   // { n: [{ date, parts, total, level }] }
+  const [profile, setProfile] = useState({});     // { name, role, stack, domain, level }
 
   useEffect(() => {
     (async () => {
@@ -22,6 +23,7 @@ export function useAppData() {
       setLog(await load('eh2_log', {}));
       setQuiz(await load('eh2_quiz', {}));
       setPhaseRes(await load('eh2_phase', {}));
+      setProfile(await load('eh2_profile', {}));
       setReady(true);
     })();
   }, []);
@@ -30,12 +32,24 @@ export function useAppData() {
   const putChecks = put('eh2_checks', setChecks);
   const putPhrases = put('eh2_phrases', setPhrases);
   const putLog = put('eh2_log', setLog);
+  const putQuiz = put('eh2_quiz', setQuiz);
+  const putStart = put('eh2_start', setStart);
+  const apply = async (b) => {
+    await Promise.all([putStart(b.start), putChecks(b.checks || {}), putPhrases(b.phrases), putLog(b.log || {}), putQuiz(b.quiz || {}),
+      put('eh2_phase', setPhaseRes)(b.phaseRes || {}), put('eh2_profile', setProfile)(b.profile || {})]);
+  };
 
   return {
-    ready, start, checks, phrases, log, quiz, phaseRes,
+    ready, start, checks, phrases, log, quiz, phaseRes, profile,
     daysDone: Object.keys(checks).filter((d) => dayDone(checks, d)).length,
 
-    changeStart(v) { if (v && v <= todayStr()) put('eh2_start', setStart)(v); },
+    changeStart(v) { if (v && v <= todayStr()) putStart(v); },
+    // Học bù: lùi ngày bắt đầu k ngày và dời theo các ngày đã học, để tiến độ không bị nhảy cóc.
+    shiftStart(k) {
+      if (!(k > 0)) return;
+      putStart(dateOfDay(start, k + 1)); putChecks(shiftKeys(checks, k)); putQuiz(shiftKeys(quiz, k));
+    },
+    setProfile(p) { put('eh2_profile', setProfile)(p); },
     toggleTask(date, i) {
       const arr = [0, 1, 2, 3, 4].map((k) => !!checks[date]?.[k]);
       arr[i] = !arr[i];
@@ -67,8 +81,10 @@ export function useAppData() {
       putLog({ ...log, [w]: { ...cur, r: { ...cur.r, [cid]: v } } });
     },
     setNote(w, note) { putLog({ ...log, [w]: { r: {}, ...log[w], note } }); },
+    // Tốc độ nói tự do cao nhất của tuần (từ/phút).
+    saveWpm(w, wpm) { if (wpm > (log[w]?.wpm || 0)) putLog({ ...log, [w]: { r: {}, note: '', ...log[w], wpm } }); },
 
-    saveQuiz(date, r) { put('eh2_quiz', setQuiz)({ ...quiz, [date]: r }); },
+    saveQuiz(date, r) { putQuiz({ ...quiz, [date]: r }); },
     savePhase(n, r) { put('eh2_phase', setPhaseRes)({ ...phaseRes, [n]: [...(phaseRes[n] || []), { date: todayStr(), ...r }] }); },
     bestPhase(n) {
       const t = (phaseRes[n] || []).map((r) => r.total).filter((x) => typeof x === 'number');
@@ -79,11 +95,15 @@ export function useAppData() {
       return t.length ? Math.round(t.reduce((s, x) => s + x, 0) / t.length) : null;
     },
 
+    // Bản ghi âm (IndexedDB) không nằm trong file sao lưu.
+    exportData: () => ({ app: 'english-hub', version: 1, exported: todayStr(), start, checks, phrases, log, quiz, phaseRes, profile }),
+    async importData(b) { if (!validBackup(b)) return false; await apply(b); return true; },
+
     async clearAll() {
       const s = todayStr();
-      await Promise.all([save('eh2_start', s), save('eh2_checks', {}), save('eh2_phrases', []), save('eh2_log', {}), save('eh2_quiz', {}), save('eh2_phase', {})]);
+      await Promise.all([save('eh2_start', s), save('eh2_checks', {}), save('eh2_phrases', []), save('eh2_log', {}), save('eh2_quiz', {}), save('eh2_phase', {}), save('eh2_profile', {})]);
       try { await clearRecs(); } catch { /* không có IndexedDB */ }
-      setStart(s); setChecks({}); setPhrases([]); setLog({}); setQuiz({}); setPhaseRes({});
+      setStart(s); setChecks({}); setPhrases([]); setLog({}); setQuiz({}); setPhaseRes({}); setProfile({});
     },
   };
 }

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { todayStr, dayNumber, weekOf, dateOfDay, isDue, phaseOf, PHASE_TESTS } from "./lib/learning";
+import { todayStr, dayNumber, weekOf, dateOfDay, isDue, levelFor, PHASE_TESTS } from "./lib/learning";
 import { useAppData } from "./hooks/useAppData";
 import Sidebar from "./components/layout/Sidebar";
 import TabBar from "./components/layout/TabBar";
@@ -53,12 +53,12 @@ export default function App() {
         {route.page === 'phrases' && <PhrasesPage {...ctx} autoReview={route.review} />}
         {route.page === 'track' && <TrackPage {...ctx} openWeek={route.week} />}
         {route.page === 'test' && t.type === 'day' && (
-          <DailyQuiz day={t.day} level={phaseOf(weekOf(t.day)).level}
+          <DailyQuiz day={t.day} level={levelFor(data.profile, weekOf(t.day))} profile={data.profile}
             onSave={(r) => data.saveQuiz(t.date, r)}
             onClose={() => go('home', { date: t.date === today ? null : t.date })} />
         )}
         {route.page === 'test' && t.type === 'phase' && (
-          <PhaseTest test={PHASE_TESTS[t.n - 1]} onSave={(r) => data.savePhase(t.n, r)} onClose={() => go('track')} />
+          <PhaseTest test={PHASE_TESTS[t.n - 1]} attempt={(data.phaseRes[t.n] || []).length} profile={data.profile} onSave={(r) => data.savePhase(t.n, r)} onClose={() => go('track')} />
         )}
       </main>
       <TabBar page={route.page} go={go} badges={{ phrases: due.length }} />

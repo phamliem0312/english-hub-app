@@ -36,7 +36,8 @@ const AI_URL = window.storage ? "https://api.anthropic.com/v1/messages" : "/api/
 export async function askAI(prompt) {
   const res = await fetch(AI_URL, {
     method:"POST", headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({ model:"claude-sonnet-4-6", max_tokens:4000, messages:[{role:"user",content:prompt}] })
+    // model/effort chỉ có tác dụng khi gọi thẳng API (Claude Artifact); qua proxy thì server tự quyết.
+    body:JSON.stringify({ model:"claude-sonnet-5-5", max_tokens:4000, output_config:{ effort:"low" }, messages:[{role:"user",content:prompt}] })
   });
   const data = await res.json();
   const text = data.content?.find(b => b.type === 'text')?.text || '';

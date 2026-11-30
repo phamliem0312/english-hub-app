@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { scoreReading, mcqScore, totalScore, validListening, PASS } from "../../lib/learning";
+import { scoreReading, mcqScore, totalScore, validListening, aboutMe, PASS } from "../../lib/learning";
 import { speak, speakLines, askAI, useStt } from "../../lib/browser";
 import { tone, mmss } from "../../lib/format";
 import PageHeader from "../../components/ui/PageHeader";
@@ -14,7 +14,7 @@ const SPEAK_SECS = 120;
 const clamp = (x, max) => Math.max(0, Math.min(max, Number(x) || 0));
 const STEP_TITLES = ['Bài đánh giá giai đoạn', 'Nghe hiểu', 'Shadowing', 'Nói 2 phút', 'Nhớ cụm từ', 'Kết quả'];
 
-export default function PhaseTest({ test, onSave, onClose }) {
+export default function PhaseTest({ test, attempt = 0, profile, onSave, onClose }) {
   const stt = useStt();
   const [step, setStep] = useState(0);          // 0 giới thiệu · 1 nghe hiểu · 2 shadowing · 3 nói · 4 nhớ cụm từ · 5 kết quả
   const [loading, setLoading] = useState(false);
@@ -30,7 +30,8 @@ export default function PhaseTest({ test, onSave, onClose }) {
   const [speakPct, setSpeakPct] = useState(null);
   const [busy, setBusy] = useState(false);
   const [ri, setRi] = useState(0);
-  const [recall, setRecall] = useState(test.recall.map(() => null)); // % từng cụm
+  const [recall, setRecall] = useState(test.recall.map(() => null)); // % từng cụm (khớp từ)
+  const [said, setSaid] = useState(test.recall.map(() => ''));        // lời đã nói từng cụm
   const [parts, setParts] = useState(null);
   const timer = useRef(null);
   const secsRef = useRef(0);
@@ -41,13 +42,14 @@ export default function PhaseTest({ test, onSave, onClose }) {
     setLoading(true);
     let data = null;
     try {
-      const r = await askAI(`Create a short English listening test for a Vietnamese IT professional. Level: CEFR ${test.level}. Topics: ${test.topics}.
+      const r = await askAI(`Create a short English listening test for ${aboutMe(profile)}. Level: CEFR ${test.level}. Topics: ${test.topics}. Where it fits, set the dialogue in their kind of work.
 Return ONLY valid JSON:
 {"lines":[{"speaker":"A","text":"..."}],"questions":[{"q":"...","options":["...","...","...","..."],"answer":0}]}
 The dialogue has 10-14 lines between 2 colleagues or a developer and a client, natural spoken English at ${test.level} level. Write exactly 5 multiple-choice questions about the main ideas and key details, 4 options each; "answer" is the 0-based index of the correct option. Vary the position of the correct answer.`);
       if (validListening(r)) data = { lines: r.lines, questions: r.questions.slice(0, 5), ai: true };
     } catch { /* không có AI: dùng bài dự phòng */ }
-    setListen(data || { ...test.fallback, ai: false });
+    // Không có AI: lần làm thứ n dùng bài dự phòng thứ n để làm lại không bị trùng bài.
+    setListen(data || { ...test.fallbacks[attempt % test.fallbacks.length], ai: false });
     setPicks([]); setPlays(0); setLoading(false); setStep(1);
   }
   function play() {
@@ -63,7 +65,7 @@ The dialogue has 10-14 lines between 2 colleagues or a developer and a client, n
     setBusy(true);
     let pct = null;
     try {
-      const r = await askAI(`Assess a Vietnamese IT professional's spoken answer. Target level for this phase: CEFR ${test.level}.
+      const r = await askAI(`Assess the spoken answer of ${aboutMe(profile)}. Target level for this phase: CEFR ${test.level}.
 Task: ${test.prompt}
 Speech-to-text transcript (no punctuation; do not penalise obvious recognition errors; pronunciation cannot be judged):
 ${speech}
@@ -78,8 +80,23 @@ Score each criterion 1-5 against the target level (3 = meets the target). Return
     setBusy(false);
     return pct;
   }
-  function finish() {
-    const p = { listening: listenPct, shadowing: shadow?.pct ?? null, speaking: speakPct, recall: Math.round(recall.reduce((s, x) => s + (x || 0), 0) / recall.length) };
+  // Nhớ cụm từ: AI chấm theo nghĩa (nói đúng ý bằng cách khác vẫn được điểm); không có AI thì giữ điểm khớp từ.
+  async function gradeRecall() {
+    if (!said.some(Boolean)) return recall;
+    try {
+      const r = await askAI(`A learner saw a Vietnamese sentence and had to say it in English. Answers come from speech recognition (no punctuation; ignore recognition errors).
+${test.recall.map((x, i) => `${i + 1}. Vietnamese: ${x.vi}\nModel answer: ${x.en}\nLearner said: ${said[i] || '(no answer)'}`).join('\n')}
+
+Score each 0-100 for conveying the same meaning in understandable, natural English (other correct wordings get full marks; 0 if no answer). Return ONLY valid JSON: {"scores":[0,0,0,0,0]}`);
+      return recall.map((x, i) => (said[i] ? clamp(r.scores?.[i], 100) : 0));
+    } catch { return recall; }
+  }
+  async function finish() {
+    setBusy(true);
+    const rc = await gradeRecall();
+    setBusy(false);
+    // Phần người học bỏ qua tính 0; chỉ phần AI không chấm được mới là null.
+    const p = { listening: listenPct, shadowing: shadow?.pct ?? 0, speaking: speakPct, recall: Math.round(rc.reduce((s, x) => s + (x || 0), 0) / rc.length) };
     setParts(p); setStep(5); onSave({ parts: p, total: totalScore(p), level: speakFb?.level || '' });
   }
   const quit = () => { stt.reset(); clearInterval(timer.current); window.speechSynthesis?.cancel(); onClose(); };
@@ -98,7 +115,7 @@ Score each criterion 1-5 against the target level (3 = meets the target). Return
           <li><span><b>Nói 2 phút</b> — trả lời một đề nói, AI chấm trôi chảy / từ vựng / ngữ pháp / truyền đạt.</span></li>
           <li><span><b>Nhớ cụm từ</b> — nhìn câu tiếng Việt, nói ra câu tiếng Anh.</span></li>
         </ol>
-        <p className="small muted">Cần Google Chrome và micro. Đạt khi điểm tổng từ {PASS}%. Bài nghe và phần chấm nói dùng AI; nếu không có AI, app dùng bài nghe soạn sẵn và bỏ qua phần chấm nói.</p>
+        <p className="small muted">Cần Google Chrome và micro. Đạt khi điểm tổng từ {PASS}%. Phần bạn bỏ qua tính 0 điểm. Bài nghe, phần chấm nói và chấm nhớ cụm từ dùng AI; nếu không có AI, app dùng bài nghe soạn sẵn, không tính phần nói và chấm cụm từ theo khớp từ.</p>
         <button className="btn btn-primary btn-lg btn-block mt" disabled={loading} onClick={begin}>{loading ? 'Đang tạo bài nghe…' : <>Bắt đầu <Icon name="arrow" size={16} /></>}</button>
       </div>
     )}
@@ -146,7 +163,7 @@ Score each criterion 1-5 against the target level (3 = meets the target). Return
           ? <div className="answer-key"><WordDiff words={shadow.spoken} /><p className={`num ${tone(shadow.pct)}`} style={{ fontWeight: 600 }}>Đọc đúng {shadow.correct}/{shadow.total} từ · {shadow.pct}%</p></div>
           : <MicBox stt={stt} label="Bắt đầu đọc" onDone={(t) => { if (t) setShadow(scoreReading(test.shadow, t)); }} />}
       </div>
-      <button className="btn btn-primary btn-lg btn-block mt" disabled={stt.listening} onClick={() => { stt.reset(); setStep(3); }}>{shadow ? 'Tiếp' : 'Bỏ qua phần này'} <Icon name="arrow" size={16} /></button>
+      <button className="btn btn-primary btn-lg btn-block mt" disabled={stt.listening} onClick={() => { stt.reset(); setStep(3); }}>{shadow ? 'Tiếp' : 'Bỏ qua (0 điểm)'} <Icon name="arrow" size={16} /></button>
     </>)}
 
     {step === 3 && (<>
@@ -165,7 +182,7 @@ Score each criterion 1-5 against the target level (3 = meets the target). Return
         <MicButton listening={stt.listening} disabled={busy} onClick={() => (stt.listening ? stt.stop() : startSpeaking())}>{speech ? 'Nói lại' : 'Bắt đầu nói'}</MicButton>
       </div>
       <div className="actions">
-        <button className="btn btn-lg" disabled={stt.listening || busy} onClick={() => { setSpeakFb(null); setSpeakPct(null); setStep(4); }}>Bỏ qua</button>
+        <button className="btn btn-lg" disabled={stt.listening || busy} onClick={() => { setSpeakFb(null); setSpeakPct(0); setStep(4); }}>Bỏ qua (0 điểm)</button>
         <button className="btn btn-primary btn-lg" disabled={stt.listening || busy || !speech} onClick={async () => { setSpeakPct(await gradeSpeaking()); setStep(4); }}>{busy ? 'AI đang chấm…' : 'Chấm & tiếp'}</button>
       </div>
     </>)}
@@ -175,16 +192,16 @@ Score each criterion 1-5 against the target level (3 = meets the target). Return
         <div className="small muted">Câu {ri + 1}/{test.recall.length} · nói câu này bằng tiếng Anh</div>
         <p className="q-text" style={{ color: 'var(--accent)' }}>{test.recall[ri].vi}</p>
         {recall[ri] == null
-          ? <MicBox stt={stt} label="Nói" onDone={(t) => { const i = ri; setRecall((r) => r.map((x, k) => (k === i ? scoreReading(test.recall[i].en, t).pct : x))); }} />
+          ? <MicBox stt={stt} label="Nói" onDone={(t) => { const i = ri; setSaid((s) => s.map((x, k) => (k === i ? t : x))); setRecall((r) => r.map((x, k) => (k === i ? scoreReading(test.recall[i].en, t).pct : x))); }} />
           : <div className="answer-key">
               <div className="muted">Bạn: {stt.final || '(không nhận được)'}</div>
-              <div><span className="ok">{test.recall[ri].en}</span> <b className={`num ${tone(recall[ri])}`}>· {recall[ri]}%</b></div>
+              <div><span className="ok">{test.recall[ri].en}</span> <span className="small muted">· khớp từ {recall[ri]}% (AI chấm lại theo nghĩa khi xem kết quả)</span></div>
             </div>}
       </div>
-      <button className="btn btn-primary btn-lg btn-block mt" disabled={stt.listening} onClick={() => {
+      <button className="btn btn-primary btn-lg btn-block mt" disabled={stt.listening || busy} onClick={() => {
         stt.reset();
         if (ri < test.recall.length - 1) setRi(ri + 1); else finish();
-      }}>{recall[ri] == null ? 'Bỏ qua câu này' : ri < test.recall.length - 1 ? 'Câu tiếp' : 'Xem kết quả'} <Icon name="arrow" size={16} /></button>
+      }}>{busy ? 'Đang chấm…' : recall[ri] == null ? 'Bỏ qua câu này (0 điểm)' : ri < test.recall.length - 1 ? 'Câu tiếp' : 'Xem kết quả'} <Icon name="arrow" size={16} /></button>
     </>)}
 
     {step === 5 && parts && <TestResult parts={parts} onClose={onClose} extra={speakFb && (

@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react";
-import { PHASES, phaseOf, WEEKS, RESOURCES } from "../../lib/learning";
+import { PHASES, phaseOf, WEEKS, RESOURCES, LEVELS } from "../../lib/learning";
 import PageHeader from "../../components/ui/PageHeader";
 import Section from "../../components/ui/Section";
 import Progress from "../../components/ui/Progress";
@@ -13,6 +13,12 @@ const SCHEDULE = [
   ['15 phút', 'Shadowing', 'Nghe và nói nhại theo nhân vật', 'shadow'],
   ['10 phút', 'Speaking', 'Tự nói về một chủ đề', 'speak'],
   ['5 phút', 'Vocabulary', 'Ôn lại 5–10 cụm từ', 'vocab'],
+];
+const PROFILE_FIELDS = [
+  ['name', 'Tên gọi', 'Thanh'],
+  ['role', 'Vị trí', 'backend developer'],
+  ['stack', 'Công nghệ chính', 'Java, Node.js'],
+  ['domain', 'Lĩnh vực', 'banking'],
 ];
 const SPLIT = [
   [60, 'Nghe và luyện nói giao tiếp thông thường', 'accent'],
@@ -34,6 +40,26 @@ export default function PlanPage({ data, today, day, week }) {
       <input id="start" type="date" className="field" style={{ width: 'auto' }} value={data.start} max={today} onChange={(e) => data.changeStart(e.target.value)} />
       <span className="small muted">Hôm nay là ngày {day}, tuần {week}.</span>
     </div>
+
+    <Section icon="target" tone="plum" title="Hồ sơ của bạn" meta="AI dùng để nói đúng trình độ và sát công việc">
+      <div className="card">
+        <div className="profile-grid">
+          {PROFILE_FIELDS.map(([k, label, ph]) => (
+            <label key={k} className="profile-field"><span className="label">{label}</span>
+              <input className="field" defaultValue={data.profile[k] || ''} placeholder={`ví dụ: ${ph}`}
+                onBlur={(e) => { const v = e.target.value.trim(); if (v !== (data.profile[k] || '')) data.setProfile({ ...data.profile, [k]: v }); }} />
+            </label>
+          ))}
+          <label className="profile-field"><span className="label">Trình độ hiện tại</span>
+            <select className="field" value={data.profile.level || ''} onChange={(e) => data.setProfile({ ...data.profile, level: e.target.value })}>
+              <option value="">Theo giai đoạn ({phase.level})</option>
+              {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+            </select>
+          </label>
+        </div>
+        <p className="footnote">Lấy trình độ từ bài kiểm tra ngày 1. Hồ sơ được đưa vào đề bài AI tạo, phần AI nhận xét và hội thoại với AI; viết bằng tiếng Anh để AI dùng đúng thuật ngữ.</p>
+      </div>
+    </Section>
 
     <Section icon="target" tone="ochre" title="Mục tiêu sau 12 tuần" meta="3 giai đoạn">
       <div className="phases">

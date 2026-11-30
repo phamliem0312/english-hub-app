@@ -30,7 +30,7 @@ export default function TestResult({ parts, onClose, extra }) {
         {Object.entries(parts).map(([k, v]) => (
           <div key={k} className="row between" style={{ padding: '10px 0' }}>
             <span>{PART_NAMES[k]}</span>
-            <span className={`num ${v == null ? 'muted' : tone(v)}`} style={{ fontWeight: 600 }}>{v == null ? 'bỏ qua' : `${v}%`}</span>
+            <span className={`num ${v == null ? 'muted' : tone(v)}`} style={{ fontWeight: 600 }}>{v == null ? 'không chấm được' : `${v}%`}</span>
           </div>
         ))}
       </div>

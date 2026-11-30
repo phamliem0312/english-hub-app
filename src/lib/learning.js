@@ -1,4 +1,6 @@
 // Logic học thuần (không React/DOM) — test bằng `npm test`.
+import { WEEKS, PHASE_TESTS } from "./content.js";
+export { WEEKS, PHASE_TESTS };
 
 // ─── Ngày tháng ─────────────────────────────────────────────────────────────
 // Ngày theo giờ máy (không dùng toISOString vì đó là giờ UTC: 0h–7h sáng ở VN sẽ bị tính là hôm qua).
@@ -61,6 +63,7 @@ export const LINKS = {
   bbc: 'https://www.bbc.co.uk/learningenglish/',
   bbc6min: 'https://www.bbc.co.uk/learningenglish/english/features/6-minute-english',
   bbcWork: 'https://www.bbc.co.uk/learningenglish/english/features/english-at-work',
+  elllo: 'https://www.elllo.org/',
 };
 
 export const RESOURCES = [
@@ -72,6 +75,8 @@ export const RESOURCES = [
     points: ['Luyện hội thoại theo từng cấp độ', 'Học cách đặt câu hỏi, trả lời và đưa ra ý kiến', 'Phù hợp để luyện phản xạ giao tiếp'] },
   { group: 'Luyện nói và phản xạ', name: 'BBC Learning English', when: 'Thêm khi nghe đã tốt hơn', url: LINKS.bbc,
     points: ['Real Easy English: làm quen hội thoại tự nhiên', '6 Minute English: luyện nghe, mở rộng từ vựng', 'English at Work: hội thoại công sở'] },
+  { group: 'Nghe nhiều giọng', name: 'ELLLO', when: 'Tuần 9–12', url: LINKS.elllo,
+    points: ['Hội thoại thật của người nói từ nhiều nước (Ấn Độ, Singapore, Nhật, châu Âu…)', 'Có transcript và câu hỏi nghe hiểu', 'Chuẩn bị cho cuộc họp với đồng nghiệp, đối tác không phải người bản ngữ'] },
 ];
 
 // ─── Lộ trình 12 tuần ───────────────────────────────────────────────────────
@@ -82,46 +87,6 @@ export const PHASES = [
 ];
 export const phaseOf = (week) => PHASES.find((p) => week >= p.weeks[0] && week <= p.weeks[1]);
 
-// prompt: đề bài nói của tuần. lines: câu nghe – chép, qs: câu hỏi phản xạ (dùng cho kiểm tra cuối ngày).
-export const WEEKS = [
-  { week: 1,  topic: 'Greetings, Introduction', output: 'Giới thiệu bản thân',            prompt: 'Introduce yourself: your name, your job, where you work and why you are learning English.',
-    lines: ['Nice to meet you.', "My name is Thanh and I'm a developer.", 'I work for a bank in Ho Chi Minh City.', "I'm learning English for my job."],
-    qs: ["What's your name and what do you do?", 'Where are you from?', 'Where do you work?', 'Why are you learning English?'] },
-  { week: 2,  topic: 'Daily Activities',        output: 'Kể về một ngày của bạn',          prompt: 'Describe a typical day: when you get up, how you go to work, what you do at work and in the evening.',
-    lines: ['I usually get up at six thirty.', 'I go to work by motorbike.', 'I have lunch with my colleagues at noon.', 'In the evening, I often watch videos in English.'],
-    qs: ['What time do you usually get up?', 'How do you get to work?', 'What do you do after work?', 'What did you do yesterday evening?'] },
-  { week: 3,  topic: 'Family, Hobbies',         output: 'Nói về gia đình và sở thích',     prompt: 'Talk about your family and your hobbies. What do you like doing at the weekend?',
-    lines: ['There are four people in my family.', 'My sister works as a nurse.', 'I like playing badminton at the weekend.', 'We often have dinner together on Sundays.'],
-    qs: ['Tell me about your family.', 'What do you like doing in your free time?', 'What did you do last weekend?', 'Do you have any plans for this weekend?'] },
-  { week: 4,  topic: 'Work, Job',               output: 'Giới thiệu công việc',            prompt: 'Describe your job: your company, your team, your main tasks and the technologies you use.',
-    lines: ["I'm a backend developer in a team of eight people.", 'I mainly work with Java and Node.js.', 'I build APIs for our mobile banking app.', 'We have a short meeting every morning.'],
-    qs: ['What does your company do?', 'What are your main responsibilities?', 'What technologies do you use?', 'What do you like about your job?'] },
-  { week: 5,  topic: 'Communication',           output: 'Hỏi và trả lời tự nhiên',         prompt: 'Imagine you meet a new colleague. Ask them 5 questions, then answer the same questions about yourself.',
-    lines: ['Sorry, could you say that again?', 'How long have you worked here?', 'That sounds interesting. Tell me more.', 'What do you usually do on your days off?'],
-    qs: ['How long have you been working in IT?', 'What project are you working on now?', 'How do you usually communicate with your team?', "What do you do when you don't understand someone?"] },
-  { week: 6,  topic: 'Opinions',                output: 'Trình bày ý kiến',                prompt: 'Do you prefer working from home or at the office? Give your opinion with two reasons and an example.',
-    lines: ['In my opinion, working from home saves a lot of time.', 'I agree with you, but there is one problem.', "I don't think that's a good idea.", 'The main reason is that it improves productivity.'],
-    qs: ['Do you prefer working from home or at the office? Why?', 'What do you think about AI tools for programmers?', 'Is it better to work in a big company or a startup?', 'Should developers learn English? Why?'] },
-  { week: 7,  topic: 'Problem Solving',         output: 'Mô tả và giải quyết vấn đề',      prompt: 'Describe a problem you had at work. What happened, what did you do, and what was the result?',
-    lines: ['The server went down this morning.', 'We found the cause after two hours.', 'I suggest we roll back the last release.', "Let's check the logs first."],
-    qs: ['Tell me about a problem you had at work.', "What do you do when you're stuck on a bug?", 'How do you handle a tight deadline?', 'What would you do if a customer reported an urgent issue?'] },
-  { week: 8,  topic: 'Meetings',                output: 'Luyện hội thoại trong cuộc họp',  prompt: 'You are in a team meeting. Share your update, ask one question, and politely disagree with one idea.',
-    lines: ["Let's get started. Today we have three items.", 'Can I add something here?', 'I see your point, but I have a different view.', "Let's move on to the next topic."],
-    qs: ['Can you give us a quick update on your task?', 'Do you have any questions about the plan?', 'What do you think about moving the release to next week?', 'Who will take care of the testing?'] },
-  { week: 9,  topic: 'IT Vocabulary',           output: 'Từ vựng chuyên ngành IT',         prompt: 'Explain the system you work on: frontend, backend, database, APIs, and how a request flows through it.',
-    lines: ['The frontend sends a request to the backend.', 'We store customer data in a PostgreSQL database.', 'The API returns the result in JSON format.', 'We deploy the application with Docker.'],
-    qs: ['Can you describe the architecture of your system?', 'What database do you use and why?', 'How do you deploy your application?', 'What is an API? Explain it simply.'] },
-  { week: 10, topic: 'Technical Discussion',    output: 'Giải thích vấn đề kỹ thuật',      prompt: 'Explain a technical issue in simple English: what the bug is, why it happens and how to fix it.',
-    lines: ['The bug happens when two users update the same record.', 'The query is slow because there is no index.', 'We need to add more unit tests.', 'I think the root cause is a memory leak.'],
-    qs: ['Can you explain the last bug you fixed?', 'Why might a web page load slowly?', 'How would you improve the performance of an API?', 'How do you make sure your code works correctly?'] },
-  { week: 11, topic: 'Project Updates',         output: 'Báo cáo tiến độ dự án',           prompt: 'Give a project update: what you completed, what you are working on, what is next, and any blockers.',
-    lines: ['We are on track to release next Friday.', 'The login feature is ninety percent done.', 'We are blocked by the payment team.', 'I will send the report by the end of the day.'],
-    qs: ['What did you complete this week?', 'What are you working on now?', 'Are there any blockers?', 'When do you expect to finish your current task?'] },
-  { week: 12, topic: 'Client Communication',    output: 'Trao đổi với khách hàng, đối tác', prompt: 'You are in a call with a client. Summarize the current status, explain an issue, and ask them to review a document.',
-    lines: ['Thank you for joining the call today.', 'Could you review the attached document?', 'We will send you the updated version by Monday.', 'Please let us know if you have any questions.'],
-    qs: ['Can you summarize the current status of the project?', 'When will the new feature be ready?', 'Why was the release delayed?', 'What do you need from us to continue?'] },
-];
-
 // ─── Kiểm tra ───────────────────────────────────────────────────────────────
 export const PASS = 70; // % để coi là đạt
 export const PART_NAMES = { dict: 'Nghe – chép', reflex: 'Phản xạ', listening: 'Nghe hiểu', shadowing: 'Shadowing', speaking: 'Nói 2 phút', recall: 'Nhớ cụm từ' };
@@ -129,117 +94,25 @@ export const PART_NAMES = { dict: 'Nghe – chép', reflex: 'Phản xạ', liste
 // Chọn k phần tử xoay vòng theo seed: mỗi ngày một bộ khác, ổn định khi làm lại trong ngày.
 export const pick = (arr, k, seed) => Array.from({ length: Math.min(k, arr.length) }, (_, i) => arr[(seed + i) % arr.length]);
 
-// Kiểm tra cuối ngày: 3 câu nghe – chép + 2 câu hỏi phản xạ của tuần.
+// Kiểm tra cuối ngày: 2 câu chép của tuần + 1 câu ôn tuần cũ (tuần 1: 3 câu của tuần) và 2 câu hỏi phản xạ.
+// Mỗi ngày dịch 2 câu để cả tuần ít lặp lại, tránh thành bài kiểm tra trí nhớ.
 export function quizFor(day) {
-  const w = WEEKS[weekOf(day) - 1];
-  return { lines: pick(w.lines, 3, day), qs: pick(w.qs, 2, day) };
+  const week = weekOf(day), w = WEEKS[week - 1], seed = (day - 1) * 2;
+  const lines = week === 1 ? pick(w.lines, 3, seed)
+    : [...pick(w.lines, 2, seed), ...pick(WEEKS[day % (week - 1)].lines, 1, day)];
+  return { lines, qs: pick(w.qs, 2, seed) };
 }
 
 export const mcqScore = (questions, answers) =>
   questions.length ? Math.round((questions.filter((q, i) => answers[i] === q.answer).length / questions.length) * 100) : 0;
 
-// Điểm tổng = trung bình các phần có điểm (phần bỏ qua / AI lỗi = null, không tính).
+// Điểm tổng = trung bình các phần có điểm. Phần người học bỏ qua phải truyền 0;
+// chỉ phần không chấm được (AI lỗi) mới là null và không tính.
 export function totalScore(parts) {
   const v = Object.values(parts).filter((x) => typeof x === 'number');
   return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null;
 }
 export const weakParts = (parts) => Object.keys(parts).filter((k) => typeof parts[k] === 'number' && parts[k] < PASS);
-
-export const PHASE_TESTS = [
-  { n: 1, level: 'A1–A2', topics: 'introductions, daily routine, family and hobbies, describing your job',
-    prompt: 'Introduce yourself and describe your job and a typical working day.',
-    shadow: "Hello, my name is Thanh. I'm a software developer working in the banking industry.\nI mainly work with Java, PHP, and Node.js.\nMy responsibilities include developing backend systems and integrating APIs.\nMy goal is to speak English confidently in meetings and everyday conversations.",
-    recall: [
-      { vi: 'Rất vui được gặp bạn.', en: 'Nice to meet you.' },
-      { vi: 'Tôi là lập trình viên phần mềm.', en: "I'm a software developer." },
-      { vi: 'Tôi làm việc trong ngành ngân hàng.', en: 'I work in the banking industry.' },
-      { vi: 'Bạn có thể nói lại được không?', en: 'Could you say that again?' },
-      { vi: 'Vào cuối tuần tôi thích chơi thể thao.', en: 'I like playing sports at the weekend.' },
-    ],
-    fallback: {
-      lines: [
-        { speaker: 'A', text: 'Hi, are you the new developer?' },
-        { speaker: 'B', text: 'Yes, I am. My name is Minh. Nice to meet you.' },
-        { speaker: 'A', text: "Nice to meet you too, Minh. I'm Sarah, the project manager." },
-        { speaker: 'B', text: 'Which team will I work with?' },
-        { speaker: 'A', text: "You'll work with the backend team. There are five people in the team." },
-        { speaker: 'B', text: 'Great. What time does the team usually start work?' },
-        { speaker: 'A', text: 'Most people start at eight thirty. We have a short meeting at nine every morning.' },
-        { speaker: 'B', text: 'OK. And where do people have lunch?' },
-        { speaker: 'A', text: 'There is a canteen on the second floor. Many people go there at twelve.' },
-        { speaker: 'B', text: "Thanks, Sarah. I'll see you at the meeting." },
-      ],
-      questions: [
-        { q: 'Who is Sarah?', options: ['A new developer', 'The project manager', 'A backend developer', 'A customer'], answer: 1 },
-        { q: 'Which team will Minh work with?', options: ['Frontend', 'Testing', 'Backend', 'Design'], answer: 2 },
-        { q: 'How many people are in the team?', options: ['Three', 'Four', 'Five', 'Eight'], answer: 2 },
-        { q: 'When is the daily meeting?', options: ['At 8:30', 'At 9:00', 'At 12:00', 'At 2:00'], answer: 1 },
-        { q: 'Where is the canteen?', options: ['On the first floor', 'On the second floor', 'On the third floor', 'In the next building'], answer: 1 },
-      ],
-    } },
-  { n: 2, level: 'A2–B1', topics: 'asking and answering questions, giving opinions, solving problems at work, team meetings',
-    prompt: 'Describe a problem your team had recently: what happened, what you did, and your opinion on how to avoid it next time.',
-    shadow: "Let's get started. Today we have three items on the agenda.\nFirst, I'd like to give a quick update on the mobile app.\nWe fixed most of the bugs, but there is still one problem with notifications.\nI see your point, but I think we need more time for testing.\nCan we move the release to next Wednesday?",
-    recall: [
-      { vi: 'Theo ý kiến của tôi, làm việc ở nhà tiết kiệm thời gian.', en: 'In my opinion, working from home saves time.' },
-      { vi: 'Tôi hiểu ý bạn, nhưng tôi có quan điểm khác.', en: 'I see your point, but I have a different view.' },
-      { vi: 'Chúng ta hãy chuyển sang chủ đề tiếp theo.', en: "Let's move on to the next topic." },
-      { vi: 'Tôi đề nghị chúng ta kiểm tra log trước.', en: 'I suggest we check the logs first.' },
-      { vi: 'Bạn làm việc ở đây bao lâu rồi?', en: 'How long have you worked here?' },
-    ],
-    fallback: {
-      lines: [
-        { speaker: 'A', text: "Let's get started. Tom, can you give us an update on the login bug?" },
-        { speaker: 'B', text: "Sure. Some users can't log in on the mobile app since yesterday." },
-        { speaker: 'A', text: 'Do we know the cause?' },
-        { speaker: 'B', text: "We think it's the new password rule. Old passwords don't pass the check." },
-        { speaker: 'A', text: 'How many users are affected?' },
-        { speaker: 'B', text: 'About two hundred so far. Most of them have older accounts.' },
-        { speaker: 'A', text: "That's a lot. What do you suggest?" },
-        { speaker: 'B', text: 'I suggest we roll back the rule today and fix it properly next week.' },
-        { speaker: 'A', text: 'I agree, but we need to tell the support team first.' },
-        { speaker: 'B', text: "OK, I'll send them an email after this meeting." },
-      ],
-      questions: [
-        { q: 'What is the problem?', options: ['The app is slow', "Some users can't log in", 'Payments fail', 'The server is down'], answer: 1 },
-        { q: 'What is the probable cause?', options: ['A new password rule', 'A database error', 'A network problem', 'An old app version'], answer: 0 },
-        { q: 'How many users are affected?', options: ['About twenty', 'About one hundred', 'About two hundred', 'Everyone'], answer: 2 },
-        { q: 'What does Tom suggest?', options: ['Ignore the bug', 'Roll back the rule today', 'Buy a new server', 'Delete old accounts'], answer: 1 },
-        { q: 'What will Tom do after the meeting?', options: ['Call the users', 'Write more tests', 'Email the support team', 'Go home'], answer: 2 },
-      ],
-    } },
-  { n: 3, level: 'B1', topics: 'IT systems, technical issues, project updates, client communication',
-    prompt: 'Give a project update to a client: what your team has completed, what you are working on, one technical issue explained simply, and what you need from the client.',
-    shadow: "Thank you for joining the call today.\nWe have completed the testing process for the payment module.\nI'm currently working on the API integration with your system.\nThere is an issue with the authentication process, so some requests fail.\nCould you review the attached document and send us your feedback?",
-    recall: [
-      { vi: 'Tôi đã hoàn thành công việc được giao.', en: 'I have completed the assigned task.' },
-      { vi: 'Tôi dự kiến hoàn thành vào ngày mai.', en: 'I expect to finish it by tomorrow.' },
-      { vi: 'Để tôi chắc chắn là tôi hiểu đúng.', en: 'Let me make sure I understand correctly.' },
-      { vi: 'Có một vài vấn đề cần được giải quyết.', en: 'There are a few issues that need to be resolved.' },
-      { vi: 'Anh/chị có thể xem tài liệu đính kèm được không?', en: 'Could you review the attached document?' },
-    ],
-    fallback: {
-      lines: [
-        { speaker: 'A', text: 'Good morning, David. Thanks for joining the call.' },
-        { speaker: 'B', text: 'Good morning. So, how is the project going?' },
-        { speaker: 'A', text: 'We have completed the payment module, and testing is finished.' },
-        { speaker: 'B', text: 'Great. What about the integration with our system?' },
-        { speaker: 'A', text: "We're working on it now. There is one issue: your server rejects some of our tokens." },
-        { speaker: 'B', text: 'I see. Do you know why?' },
-        { speaker: 'A', text: 'We think the token format is different from your documentation. Could your team check the latest API document?' },
-        { speaker: 'B', text: "Sure. I'll ask our engineers to review it today." },
-        { speaker: 'A', text: 'Thank you. If we get the answer by Wednesday, we can still release on Friday.' },
-        { speaker: 'B', text: 'Perfect. Please send me a short summary after this call.' },
-      ],
-      questions: [
-        { q: 'What has the team completed?', options: ['The login page', 'The payment module', 'The mobile app', 'The database migration'], answer: 1 },
-        { q: 'What is the current issue?', options: ['Testing is late', 'The client server rejects some tokens', 'The budget is too small', 'The client is unhappy'], answer: 1 },
-        { q: 'What do they think causes the issue?', options: ['A slow network', 'A token format different from the documentation', 'A bug in the tests', 'Missing customer data'], answer: 1 },
-        { q: 'When can they release if they get an answer by Wednesday?', options: ['Thursday', 'Friday', 'Next Monday', 'Next month'], answer: 1 },
-        { q: 'What does David ask for at the end?', options: ['Another meeting', 'A short summary', 'A new contract', 'A demo'], answer: 1 },
-      ],
-    } },
-];
 
 // Kiểm tra JSON bài nghe do AI tạo; sai dạng thì dùng bài dự phòng.
 export function validListening(x) {
@@ -261,19 +134,22 @@ function listeningFor(day, week) {
 export function tasksFor(day) {
   const week = weekOf(day);
   if (day === 1) return [
-    { id: 'test',   min: 10, kind: 'Kiểm tra',   title: 'Làm bài kiểm tra trình độ tiếng Anh', desc: 'Xác định nên bắt đầu ở A1 hay A2.', url: LINKS.levelTest },
+    { id: 'test',   min: 10, kind: 'Kiểm tra',   title: 'Làm bài kiểm tra trình độ tiếng Anh', desc: 'Xác định nên bắt đầu ở A1 hay A2, rồi ghi trình độ vào hồ sơ ở trang Lộ trình để AI nói đúng mức.', url: LINKS.levelTest },
     { id: 'listen', min: 20, kind: 'Listening',  title: 'Học bài VOA – Lesson 1: Welcome!', desc: 'Nghe và tìm hiểu nội dung hội thoại theo 4 bước.', url: LINKS.voa },
     { id: 'shadow', min: 15, kind: 'Shadowing',  title: 'Luyện Shadowing', desc: 'Nghe và nhại lại 5–10 câu trong bài học.', url: LINKS.voa },
     { id: 'speak',  min: 10, kind: 'Speaking',   title: 'Tự giới thiệu bản thân', desc: 'Nói tiếng Anh và ghi âm trong 1 phút.', page: 'speak' },
     { id: 'vocab',  min: 5,  kind: 'Vocabulary', title: 'Ôn từ và cụm từ', desc: 'Ôn lại những cụm từ vừa học, lưu vào kho cụm từ.', page: 'phrases' },
   ];
-  const l = listeningFor(day, week);
+  const l = listeningFor(day, week), W = WEEKS[week - 1];
+  // Tuần 5–12 nguồn nghe là trang tổng: gợi ý chọn bài theo chủ đề tuần cho đỡ mất thời gian tìm.
+  const pickHint = week > 4 ? ` Chọn bài gần chủ đề "${W.topic}".` : '';
+  const accents = week >= 9 ? ' Còn thời gian thì nghe thêm 1 bài ELLLO giọng không bản ngữ.' : '';
   return [
-    { id: 'pron',   min: 10, kind: 'Phát âm',    title: 'Nghe và luyện phát âm theo audio', desc: 'Chọn một đoạn mẫu, nghe giọng đọc rồi đọc theo, chú ý ngữ điệu.', page: 'speak' },
-    { id: 'listen', min: 20, kind: 'Listening',  title: l.title, desc: 'Một đoạn 2–3 phút, nghe theo 4 bước (bên dưới).', url: l.url },
+    { id: 'pron',   min: 10, kind: 'Phát âm',    title: `Phát âm: ${W.pron.focus}`, desc: W.pron.tip, page: 'speak', params: { sample: 'pron' } },
+    { id: 'listen', min: 20, kind: 'Listening',  title: l.title, desc: `Một đoạn 2–3 phút, nghe theo 4 bước (bên dưới).${pickHint}${accents}`, url: l.url },
     { id: 'shadow', min: 15, kind: 'Shadowing',  title: 'Nghe và nói nhại theo nhân vật', desc: 'Dùng lại đoạn vừa nghe: dừng sau từng câu và nhại theo.', url: l.url },
-    { id: 'speak',  min: 10, kind: 'Speaking',   title: `Tự nói: ${WEEKS[week - 1].topic}`, desc: WEEKS[week - 1].prompt, page: 'speak' },
-    { id: 'vocab',  min: 5,  kind: 'Vocabulary', title: 'Ôn lại 5–10 cụm từ', desc: 'Ôn các cụm từ đến hạn trong kho cụm từ.', page: 'phrases' },
+    { id: 'speak',  min: 10, kind: 'Speaking',   title: `Tự nói: ${W.topic}`, desc: W.prompt, page: 'speak' },
+    { id: 'vocab',  min: 5,  kind: 'Vocabulary', title: 'Ôn lại 5–10 cụm từ', desc: 'Ôn các cụm từ đến hạn; thêm cụm gợi ý của tuần nếu kho còn ít.', page: 'phrases' },
   ];
 }
 
@@ -296,14 +172,50 @@ export const SAMPLES = [
 ];
 
 // ─── Theo dõi tuần ──────────────────────────────────────────────────────────
+// can: câu "Tôi làm được…" cho từng giai đoạn, cụ thể để tự chấm trung thực hơn.
 export const CRITERIA = [
-  { id: 'listening', name: 'Listening',     goal: 'Hiểu ý chính của audio phù hợp trình độ' },
-  { id: 'pron',      name: 'Pronunciation', goal: 'Nói rõ các âm và từ quen thuộc' },
-  { id: 'speaking',  name: 'Speaking',      goal: 'Nói liên tục 2–3 phút' },
-  { id: 'vocab',     name: 'Vocabulary',    goal: 'Sử dụng được 30–50 cụm từ đã học' },
-  { id: 'reflex',    name: 'Reflex',        goal: 'Trả lời câu hỏi quen thuộc mà không phải dịch từng từ' },
+  { id: 'listening', name: 'Listening', can: ['Hiểu hội thoại ngắn, tốc độ chậm về chủ đề quen thuộc', 'Hiểu ý chính hội thoại thông thường ở tốc độ vừa', 'Hiểu ý chính một cuộc họp quen thuộc, kể cả giọng không bản ngữ'] },
+  { id: 'pron', name: 'Pronunciation', can: ['Đọc rõ âm cuối và đuôi -s/-ed', 'Nhấn đúng trọng âm từ quen thuộc, phân biệt nguyên âm dài/ngắn', 'Nói có nhịp, biết ngắt cụm và lên xuống giọng tự nhiên'] },
+  { id: 'speaking', name: 'Speaking', can: ['Tự giới thiệu và kể một ngày của mình 1 phút không cần ghi chú', 'Kể một sự việc ở công ty và nêu ý kiến trong 2 phút', 'Báo cáo tiến độ hoặc giải thích một lỗi kỹ thuật 2–3 phút'] },
+  { id: 'vocab', name: 'Vocabulary', can: ['Dùng được 15 cụm từ giao tiếp cơ bản', 'Dùng được 30 cụm từ, gồm cụm hỏi lại và nêu ý kiến', 'Dùng được 50 cụm từ, gồm thuật ngữ IT thường gặp'] },
+  { id: 'reflex', name: 'Reflex', can: ['Trả lời câu hỏi về bản thân mà không dịch trong đầu', 'Hỏi lại khi chưa hiểu và giữ hội thoại 5 phút', 'Trả lời câu hỏi bất ngờ trong cuộc họp bằng 2–3 câu'] },
 ];
+export const canDo = (c, week) => c.can[phaseOf(week).n - 1];
 
 export const SELF_CHECK = ['Phát âm có rõ ràng không?', 'Có thường xuyên dừng lại để suy nghĩ không?', 'Có thể diễn đạt lại một ý khi quên từ không?'];
 
-export const ROLEPLAY_PROMPT = (topic) => `Let's practise English speaking. You are my foreign colleague / business partner in an IT company. Topic: ${topic}. Speak at CEFR A2 level, use short sentences, and ask me one question at a time. After each of my answers, first correct my mistakes briefly (grammar, word choice, more natural phrasing), then continue the conversation.`;
+export const ROLEPLAY_PROMPT = (topic, level = 'A2') => `Let's practise English speaking. You are my foreign colleague / business partner in an IT company. Topic: ${topic}. Speak at CEFR ${level} level, use short sentences, and ask me one question at a time. After each of my answers, first correct my mistakes briefly (grammar, word choice, more natural phrasing), then continue the conversation.`;
+
+// ─── Hồ sơ người học ────────────────────────────────────────────────────────
+export const LEVELS = ['A1', 'A2', 'B1', 'B2'];
+// Mô tả người học để đưa vào prompt AI, ví dụ "a Vietnamese IT professional (backend developer; Java; banking)".
+export function aboutMe(p = {}) {
+  const bits = [p.role, p.stack, p.domain].map((x) => (x || '').trim()).filter(Boolean);
+  return `a Vietnamese IT professional${p.name?.trim() ? ` named ${p.name.trim()}` : ''}${bits.length ? ` (${bits.join('; ')})` : ''}`;
+}
+// Trình độ dùng cho AI: theo hồ sơ nếu đã chọn, không thì theo giai đoạn.
+export const levelFor = (profile, week) => profile?.level || phaseOf(week).level;
+
+// ─── Chuỗi ngày, học bù ─────────────────────────────────────────────────────
+// Số ngày liên tiếp đã xong, tính đến hôm nay (hôm nay chưa xong thì tính đến hôm qua).
+export function streak(checks, today = todayStr()) {
+  let n = 0, d = dayDone(checks, today) ? today : dateOfDay(today, 0);
+  while (dayDone(checks, d)) { n++; d = dateOfDay(d, 0); }
+  return n;
+}
+// Số ngày cần lùi ngày bắt đầu để hôm nay là ngày ngay sau ngày học xong gần nhất.
+export function daysBehind(checks, start, today = todayStr()) {
+  const done = Object.keys(checks).filter((d) => d <= today && d >= start && dayDone(checks, d)).map((d) => dayNumber(start, d));
+  return Math.max(0, dayNumber(start, today) - (done.length ? Math.max(...done) : 0) - 1);
+}
+// Dời mọi khoá ngày YYYY-MM-DD đi k ngày (giữ nguyên tiến độ khi lùi ngày bắt đầu).
+export const shiftKeys = (obj, k) => Object.fromEntries(Object.entries(obj).map(([d, v]) => [dateOfDay(d, k + 1), v]));
+
+// ─── Sao lưu ────────────────────────────────────────────────────────────────
+const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+// Kiểm tra file sao lưu trước khi ghi đè dữ liệu (file do người dùng chọn, không tin tưởng).
+export function validBackup(b) {
+  return isObj(b) && b.app === 'english-hub' && typeof b.start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.start)
+    && ['checks', 'log', 'quiz', 'phaseRes', 'profile'].every((k) => b[k] === undefined || isObj(b[k]))
+    && Array.isArray(b.phrases) && b.phrases.every((p) => isObj(p) && typeof p.text === 'string' && typeof p.id === 'string' && typeof p.nextReview === 'string');
+}
