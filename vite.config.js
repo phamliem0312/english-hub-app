@@ -11,5 +11,6 @@ const aiProxy = {
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: './', // đường dẫn tương đối: chạy được ở mọi thư mục con, như GitHub Pages
   plugins: [react(), aiProxy],
 })
