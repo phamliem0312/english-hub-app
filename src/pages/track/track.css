@@ -16,4 +16,11 @@
 .rate button:hover { border-color: var(--tone); color: var(--tone); }
 .rate button.on { background: var(--tone); border-color: var(--tone); color: var(--surface); font-weight: 600; }
 
+/* Điện thoại: dòng mô tả chiếm cả hàng, 5 nút điểm dàn đều ở hàng dưới. */
+@media (max-width: 520px) {
+  .criterion > .grow { flex-basis: 100%; }
+  .rate { width: 100%; }
+  .rate button { flex: 1; height: 40px; }
+}
+
 .danger-zone { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); text-align: center; }

@@ -66,9 +66,9 @@
 
 /* ─── Base ────────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { -webkit-tap-highlight-color: transparent; margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 h1, h2, h3, p, ul, ol, figure { margin: 0; }
-button, input, select, textarea { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; touch-action: manipulation; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 ::selection { background: var(--accent-soft); }
@@ -249,7 +249,7 @@ input[type="radio"], .check-sm { accent-color: var(--accent); width: 16px; heigh
 @media (max-width: 860px) {
   .shell { display: block; }
   .side { display: none; }
-  .main { padding: 52px 18px 110px; }
+  .main { padding: 52px max(18px, env(safe-area-inset-right)) 110px max(18px, env(safe-area-inset-left)); }
   .title { font-size: 34px; }
   .section { margin-top: 40px; }
   .section-title { font-size: 20px; }
@@ -263,4 +263,7 @@ input[type="radio"], .check-sm { accent-color: var(--accent); width: 16px; heigh
 }
 @media (max-width: 520px) {
   .grid2 { grid-template-columns: 1fr; }
+  .field { font-size: 16px; }              /* dưới 16px thì iOS tự phóng to khi bấm vào ô nhập */
+  .btn-sm { height: 36px; }
+  .btn-icon { width: 36px; }
 }
